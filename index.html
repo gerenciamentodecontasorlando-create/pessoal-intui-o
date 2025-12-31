@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>BTX Agenda Premium — Intuição</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">BTX</div>
+        <div class="brand-text">
+          <div class="brand-name">BTX Agenda</div>
+          <div class="brand-sub">offline-first • premium</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item" href="#/agenda" data-route="agenda">Agenda</a>
+        <a class="nav-item" href="#/pacientes" data-route="pacientes">Pacientes</a>
+        <a class="nav-item" href="#/documentos" data-route="documentos">Documentos</a>
+        <a class="nav-item" href="#/config" data-route="config">Config</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn ghost" id="btnExport">Exportar (JSON)</button>
+        <label class="btn ghost file">
+          Importar
+          <input type="file" id="fileImport" accept=".json,application/json">
+        </label>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
+        <div class="topbar-title" id="topbarTitle">Agenda</div>
+        <div class="topbar-actions">
+          <button class="btn" id="btnQuickDoc" title="Documento rápido">PDF Rápido</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- ROUTES -->
+        <div class="route" id="route-agenda">
+          <div class="grid2">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <div class="h1">Agenda do dia</div>
+                  <div class="muted">Rápida, confiável, sem travar.</div>
+                </div>
+                <div class="row">
+                  <input class="input" type="date" id="agendaDate">
+                  <button class="btn" id="btnNewAg">Novo</button>
+                </div>
+              </div>
+              <div id="agendaList" class="list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <div class="h1">Atendimento</div>
+                  <div class="muted">Selecione um agendamento para ver detalhes.</div>
+                </div>
+              </div>
+
+              <div id="agDetails" class="empty">
+                <div class="empty-title">Nada selecionado</div>
+                <div class="empty-sub">Clique em um item da agenda.</div>
+              </div>
+
+              <div class="actions-bar">
+                <button class="btn ghost" id="btnWhats">WhatsApp</button>
+                <button class="btn" id="btnAtDoc">Abrir Documentos</button>
+                <button class="btn danger" id="btnDelAg">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="route" id="route-pacientes">
+          <div class="card">
+            <div class="card-h">
+              <div>
+                <div class="h1">Pacientes</div>
+                <div class="muted">Cadastro rápido + busca. Tudo offline.</div>
+              </div>
+              <div class="row">
+                <input class="input" id="patientSearch" placeholder="Buscar por nome ou telefone…">
+                <button class="btn" id="btnNewPt">Novo</button>
+              </div>
+            </div>
+            <div class="split">
+              <div>
+                <div id="patientsList" class="list"></div>
+              </div>
+              <div>
+                <div class="subcard">
+                  <div class="h2">Ficha do paciente</div>
+                  <div class="form">
+                    <div class="row2">
+                      <label>Nome<input class="input" id="ptName"></label>
+                      <label>Data nasc.<input class="input" id="ptDob" type="date"></label>
+                    </div>
+                    <div class="row2">
+                      <label>Telefone<input class="input" id="ptPhone" placeholder="(DDD) 99999-9999"></label>
+                      <label>CPF (opcional)<input class="input" id="ptCpf" placeholder="000.000.000-00"></label>
+                    </div>
+                    <label>Endereço<input class="input" id="ptAddr" placeholder="Rua, nº, bairro, cidade"></label>
+                    <label>Observações<textarea class="input" id="ptNotes" rows="4" placeholder="Alergias, condições, etc."></textarea></label>
+
+                    <div class="actions-bar">
+                      <button class="btn" id="btnSavePt">Salvar</button>
+                      <button class="btn ghost" id="btnToAgenda">Agendar</button>
+                      <button class="btn danger" id="btnDelPt">Excluir</button>
+                    </div>
+                    <div class="muted tiny" id="ptMeta"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="route" id="route-documentos">
+          <div class="card">
+            <div class="card-h">
+              <div>
+                <div class="h1">Documentos</div>
+                <div class="muted">Clique e já visualize. Depois, imprima/salve como PDF.</div>
+              </div>
+              <div class="row">
+                <select class="input" id="docPatient"></select>
+              </div>
+            </div>
+
+            <div class="doc-grid">
+              <button class="doc-card" data-doc="ficha">
+                <div class="doc-title">Ficha Clínica</div>
+                <div class="doc-sub">Anamnese + exame + conduta</div>
+              </button>
+              <button class="doc-card" data-doc="receita">
+                <div class="doc-title">Receituário</div>
+                <div class="doc-sub">Modelos rápidos + favoritos</div>
+              </button>
+              <button class="doc-card" data-doc="atestado">
+                <div class="doc-title">Atestado</div>
+                <div class="doc-sub">Texto simples e direto</div>
+              </button>
+              <button class="doc-card" data-doc="laudo">
+                <div class="doc-title">Laudo</div>
+                <div class="doc-sub">Descrição + conclusão</div>
+              </button>
+              <button class="doc-card" data-doc="orcamento">
+                <div class="doc-title">Orçamento</div>
+                <div class="doc-sub">Texto livre (sem soma)</div>
+              </button>
+              <button class="doc-card" data-doc="recibo">
+                <div class="doc-title">Recibo</div>
+                <div class="doc-sub">Valor + descrição</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <div>
+                <div class="h1" id="editorTitle">Editor</div>
+                <div class="muted" id="editorSub">Selecione um documento acima.</div>
+              </div>
+              <div class="row">
+                <button class="btn ghost" id="btnPreset1">Modelo 1</button>
+                <button class="btn ghost" id="btnPreset2">Modelo 2</button>
+                <button class="btn ghost" id="btnPreset3">Modelo 3</button>
+                <button class="btn" id="btnPrint">Imprimir / Salvar PDF</button>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div>
+                <div class="subcard">
+                  <div class="h2">Conteúdo</div>
+                  <div id="favoritesWrap" class="favorites hidden">
+                    <div class="h3">Favoritos</div>
+                    <div class="fav-list" id="favList"></div>
+                  </div>
+                  <textarea class="input mono" id="docText" rows="16" placeholder="Escreva aqui…"></textarea>
+                  <div class="row">
+                    <label class="check"><input type="checkbox" id="chkAddDate" checked> Inserir data automaticamente</label>
+                    <label class="check"><input type="checkbox" id="chkAddSig" checked> Inserir assinatura</label>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="subcard">
+                  <div class="h2">Prévia</div>
+                  <div class="preview-shell">
+                    <div id="printArea" class="a4">
+                      <!-- filled by JS -->
+                    </div>
+                  </div>
+                  <div class="muted tiny">Dica: no celular, use “Compartilhar → Imprimir” para salvar PDF.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="route" id="route-config">
+          <div class="card">
+            <div class="card-h">
+              <div>
+                <div class="h1">Configurações</div>
+                <div class="muted">Dados do profissional e ajustes rápidos.</div>
+              </div>
+            </div>
+
+            <div class="split">
+              <div class="subcard">
+                <div class="h2">Profissional</div>
+                <div class="form">
+                  <label>Nome<input class="input" id="cfgName" placeholder="Seu nome"></label>
+                  <div class="row2">
+                    <label>Registro/Conselho<input class="input" id="cfgReg" placeholder="CRO/CRM/UF"></label>
+                    <label>Telefone<input class="input" id="cfgPhone" placeholder="(91) 99987-3835"></label>
+                  </div>
+                  <label>E-mail<input class="input" id="cfgEmail" placeholder="seuemail@..."></label>
+                  <label>Endereço<input class="input" id="cfgAddr" placeholder="Endereço profissional"></label>
+
+                  <div class="actions-bar">
+                    <button class="btn" id="btnSaveCfg">Salvar</button>
+                    <button class="btn ghost" id="btnResetDemo">Dados de exemplo</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="subcard">
+                <div class="h2">Medicações favoritas</div>
+                <div class="muted tiny">Uma por linha. Isso alimenta os checkboxes do receituário.</div>
+                <textarea class="input mono" id="cfgMeds" rows="12" placeholder="Dipirona 500mg — 1cp 6/6h por 3 dias&#10;Ibuprofeno 600mg — 1cp 8/8h por 3 dias"></textarea>
+                <div class="actions-bar">
+                  <button class="btn" id="btnSaveMeds">Salvar favoritos</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL: NOVO AGENDAMENTO -->
+        <div class="modal hidden" id="modalAg">
+          <div class="modal-card">
+            <div class="modal-h">
+              <div class="h2">Novo agendamento</div>
+              <button class="icon-btn" id="btnCloseAg" aria-label="Fechar">✕</button>
+            </div>
+            <div class="form">
+              <div class="row2">
+                <label>Data<input class="input" id="agDate" type="date"></label>
+                <label>Hora<input class="input" id="agTime" type="time"></label>
+              </div>
+              <label>Paciente
+                <select class="input" id="agPatient"></select>
+              </label>
+              <label>Motivo/Observação<input class="input" id="agReason" placeholder="Ex.: retorno, dor, limpeza..."></label>
+              <label>Status
+                <select class="input" id="agStatus">
+                  <option value="confirmado">Confirmado</option>
+                  <option value="pendente">Pendente</option>
+                  <option value="faltou">Faltou</option>
+                  <option value="realizado">Realizado</option>
+                </select>
+              </label>
+              <div class="actions-bar">
+                <button class="btn" id="btnSaveAg">Salvar</button>
+                <button class="btn ghost" id="btnCancelAg">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL: DOC RÁPIDO -->
+        <div class="modal hidden" id="modalQuick">
+          <div class="modal-card">
+            <div class="modal-h">
+              <div class="h2">PDF Rápido</div>
+              <button class="icon-btn" id="btnCloseQuick" aria-label="Fechar">✕</button>
+            </div>
+            <div class="muted">Abra um documento e já imprima/salve o PDF. Isso é só um atalho.</div>
+            <div class="actions-bar">
+              <a class="btn" href="#/documentos">Ir para Documentos</a>
+              <button class="btn ghost" id="btnCancelQuick">Fechar</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+    }
+  </script>
+</body>
+</html>
